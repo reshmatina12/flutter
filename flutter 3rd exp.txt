@@ -1,0 +1,128 @@
+import 'package:flutter/material.dart';
+
+void main() {
+  runApp(const MyApp());
+}
+
+class MyApp extends StatelessWidget {
+  const MyApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'Dynamic ListView Demo',
+      debugShowCheckedModeBanner: false,
+      home: const DynamicListViewScreen(),
+    );
+  }
+}
+
+class DynamicListViewScreen extends StatefulWidget {
+  const DynamicListViewScreen({super.key});
+
+  @override
+  State<DynamicListViewScreen> createState() => _DynamicListViewScreenState();
+}
+
+class _DynamicListViewScreenState extends State<DynamicListViewScreen> {
+  // Dynamic structured data list
+  final List<Map<String, dynamic>> _items = [
+    {
+      "title": "Task 1",
+      "subtitle": "Complete Flutter UI",
+      "status": "In Progress",
+      "icon": Icons.phone_android,
+      "color": Colors.blue,
+    },
+    {
+      "title": "Task 2",
+      "subtitle": "Update API Integration",
+      "status": "Pending",
+      "icon": Icons.cloud,
+      "color": Colors.orange,
+    },
+    {
+      "title": "Task 3",
+      "subtitle": "Fix UI Bugs",
+      "status": "Completed",
+      "icon": Icons.bug_report,
+      "color": Colors.green,
+    },
+  ];
+
+  // Add new item dynamically
+  void _addNewItem() {
+    setState(() {
+      _items.add({
+        "title": "Task ${_items.length + 1}",
+        "subtitle": "New task added dynamically",
+        "status": "Pending",
+        "icon": Icons.task,
+        "color": Colors.purple,
+      });
+    });
+  }
+
+  // Remove item dynamically
+  void _removeItem(int index) {
+    setState(() {
+      _items.removeAt(index);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text(
+          "Dynamic ListView",
+          style: TextStyle(color: Colors.white),
+        ),
+        backgroundColor: Colors.teal,
+      ),
+      body: ListView.builder(
+        padding: const EdgeInsets.all(12),
+        itemCount: _items.length,
+        itemBuilder: (context, index) {
+          final item = _items[index];
+          return Card(
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(15),
+            ),
+            elevation: 5,
+            margin: const EdgeInsets.symmetric(vertical: 8),
+            child: ListTile(
+              leading: CircleAvatar(
+                backgroundColor: item["color"],
+                child: Icon(item["icon"], color: Colors.white),
+              ),
+              title: Text(
+                item["title"],
+                style:
+                    const TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
+              ),
+              subtitle: Text(item["subtitle"]),
+              trailing: IconButton(
+                icon: const Icon(Icons.delete, color: Colors.red),
+                onPressed: () => _removeItem(index),
+              ),
+              onTap: () {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text("${item["title"]} - ${item["status"]}"),
+                    duration: const Duration(seconds: 1),
+                  ),
+                );
+              },
+            ),
+          );
+        },
+      ),
+      floatingActionButton: FloatingActionButton(
+        onPressed: _addNewItem,
+        backgroundColor: Colors.teal,
+        child: const Icon(Icons.add),
+      ),
+    );
+  }
+}

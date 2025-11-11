@@ -1,0 +1,112 @@
+import 'package:flutter/material.dart';
+
+void main() {
+  runApp(const MyApp());
+}
+
+class MyApp extends StatelessWidget {
+  const MyApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'Customized ListView Demo',
+      debugShowCheckedModeBanner: false,
+      home: Scaffold(
+        appBar: AppBar(
+          title: const Text(
+            'Customized ListView',
+            style: TextStyle(color: Colors.white),
+          ),
+          backgroundColor: Colors.teal,
+        ),
+        body: const CustomListViewScreen(),
+      ),
+    );
+  }
+}
+
+class CustomListViewScreen extends StatelessWidget {
+  const CustomListViewScreen({super.key});
+
+  // Sample structured data
+  final List<Map<String, dynamic>> foodItems = const [
+    {
+      "title": "Breakfast",
+      "subtitle": "Oats with Milk & Fruits",
+      "calories": "350 kcal",
+      "icon": Icons.free_breakfast,
+      "color": Colors.blue,
+    },
+    {
+      "title": "Lunch",
+      "subtitle": "Grilled Chicken with Rice",
+      "calories": "650 kcal",
+      "icon": Icons.lunch_dining,
+      "color": Colors.green,
+    },
+    {
+      "title": "Snacks",
+      "subtitle": "Protein Bar & Juice",
+      "calories": "200 kcal",
+      "icon": Icons.icecream,
+      "color": Colors.orange,
+    },
+    {
+      "title": "Dinner",
+      "subtitle": "Salad & Soup",
+      "calories": "500 kcal",
+      "icon": Icons.dinner_dining,
+      "color": Colors.red,
+    },
+    {
+      "title": "Drinks",
+      "subtitle": "Green Tea & Smoothie",
+      "calories": "120 kcal",
+      "icon": Icons.local_drink,
+      "color": Colors.purple,
+    },
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    return ListView.builder(
+      padding: const EdgeInsets.all(12),
+      itemCount: foodItems.length,
+      itemBuilder: (context, index) {
+        final item = foodItems[index];
+        return Card(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(15),
+          ),
+          elevation: 5,
+          margin: const EdgeInsets.symmetric(vertical: 8),
+          child: ListTile(
+            leading: CircleAvatar(
+              backgroundColor: item["color"],
+              child: Icon(item["icon"], color: Colors.white),
+            ),
+            title: Text(
+              item["title"],
+              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
+            ),
+            subtitle: Text(item["subtitle"]),
+            trailing: Text(
+              item["calories"],
+              style: const TextStyle(
+                  fontWeight: FontWeight.bold, color: Colors.teal),
+            ),
+            onTap: () {
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text("${item["title"]} tapped!"),
+                  duration: const Duration(seconds: 1),
+                ),
+              );
+            },
+          ),
+        );
+      },
+    );
+  }
+}

@@ -1,0 +1,134 @@
+import 'package:flutter/material.dart';
+
+void main() {
+  runApp(const MyApp());
+}
+
+class MyApp extends StatelessWidget {
+  const MyApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'Calorie Tracker App',
+      home: Scaffold(
+        appBar: AppBar(
+          title: const Text(
+            'Calorie Tracker',
+            style: TextStyle(color: Colors.white),
+          ),
+          backgroundColor: Colors.green,
+        ),
+        body: Container(
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                "🥗 Welcome to Calorie Tracker!",
+                style: TextStyle(color: Colors.black, fontSize: 18),
+              ),
+              const SizedBox(height: 20),
+
+              // Calorie summary row
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                children: [
+                  calorieInfo("Goal", "2000 kcal", Icons.local_fire_department,
+                      Colors.red),
+                  calorieInfo("Consumed", "1200 kcal", Icons.fastfood,
+                      Colors.orange),
+                  calorieInfo("Remaining", "800 kcal", Icons.fitness_center,
+                      Colors.blue),
+                ],
+              ),
+              const SizedBox(height: 30),
+
+              // Meal buttons
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                children: [
+                  mealButton("Breakfast", Icons.free_breakfast, Colors.blue),
+                  mealButton("Lunch", Icons.lunch_dining, Colors.green),
+                  mealButton("Dinner", Icons.dinner_dining, Colors.orange),
+                ],
+              ),
+              const SizedBox(height: 20),
+
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                children: [
+                  mealButton("Snacks", Icons.icecream, Colors.redAccent),
+                  mealButton("Fruits", Icons.apple, Colors.teal),
+                  mealButton("Drinks", Icons.local_drink, Colors.pink),
+                ],
+              ),
+
+              const SizedBox(height: 20),
+
+              // Search bar for food items
+              const TextField(
+                decoration: InputDecoration(
+                  hintText: "Search Food Item",
+                  prefixIcon: Icon(Icons.search),
+                  border: OutlineInputBorder(),
+                ),
+              ),
+
+              const SizedBox(height: 20),
+
+              // Progress tracker placeholder
+              Container(
+                height: 150,
+                width: double.infinity,
+                color: Colors.green.shade100,
+                child: const Center(
+                  child: Text(
+                    "📊 Daily Progress Tracker",
+                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  // Reusable calorie info widget
+  Widget calorieInfo(
+      String label, String value, IconData icon, Color color) {
+    return Column(
+      children: [
+        Icon(icon, color: color, size: 30),
+        const SizedBox(height: 5),
+        Text(label, style: const TextStyle(fontWeight: FontWeight.bold)),
+        Text(value, style: const TextStyle(color: Colors.black54)),
+      ],
+    );
+  }
+
+  // Reusable meal button widget
+  Widget mealButton(String label, IconData icon, Color color) {
+    return ElevatedButton(
+      onPressed: () {
+        // Later: add log meal functionality
+        debugPrint("Logging $label calories...");
+      },
+      style: ElevatedButton.styleFrom(
+        backgroundColor: color,
+        foregroundColor: Colors.white,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        padding: const EdgeInsets.all(16),
+      ),
+      child: Column(
+        children: [
+          Icon(icon, size: 40),
+          const SizedBox(height: 5),
+          Text(label),
+        ],
+      ),
+    );
+  }
+}

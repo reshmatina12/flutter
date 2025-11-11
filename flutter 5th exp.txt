@@ -1,0 +1,313 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+
+void main() => runApp(const MyApp());
+
+class MyApp extends StatelessWidget {
+  const MyApp({super.key});
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'Calorie Tracker',
+      debugShowCheckedModeBanner: false,
+      theme: ThemeData(
+        colorScheme: ColorScheme.fromSeed(seedColor: Colors.orange),
+        useMaterial3: true,
+      ),
+      home: const CalorieHome(),
+    );
+  }
+}
+
+/// 🍎 Calorie model
+class MealItem {
+  final String name;
+  final String category;
+  final int calories;
+  final IconData icon;
+  final Color color;
+
+  const MealItem({
+    required this.name,
+    required this.category,
+    required this.calories,
+    required this.icon,
+    required this.color,
+  });
+}
+
+class CalorieHome extends StatefulWidget {
+  const CalorieHome({super.key});
+
+  @override
+  State<CalorieHome> createState() => _CalorieHomeState();
+}
+
+class _CalorieHomeState extends State<CalorieHome> {
+  final List<MealItem> meals = const [
+    MealItem(
+        name: "Breakfast",
+        category: "Morning",
+        calories: 350,
+        icon: Icons.free_breakfast,
+        color: Colors.amber),
+    MealItem(
+        name: "Lunch",
+        category: "Afternoon",
+        calories: 600,
+        icon: Icons.lunch_dining,
+        color: Colors.orange),
+    MealItem(
+        name: "Dinner",
+        category: "Evening",
+        calories: 700,
+        icon: Icons.dinner_dining,
+        color: Colors.deepOrange),
+    MealItem(
+        name: "Snacks",
+        category: "Midday / Evening",
+        calories: 200,
+        icon: Icons.cookie,
+        color: Colors.green),
+    MealItem(
+        name: "Fruits",
+        category: "Healthy",
+        calories: 150,
+        icon: Icons.apple,
+        color: Colors.red),
+    MealItem(
+        name: "Drinks",
+        category: "Beverages",
+        calories: 180,
+        icon: Icons.local_drink,
+        color: Colors.blue),
+  ];
+
+  int totalCalories = 0;
+  final int calorieGoal = 2000;
+
+  void _calculateTotal() {
+    setState(() {
+      totalCalories = meals.fold(0, (sum, meal) => sum + meal.calories);
+    });
+
+    int remaining = calorieGoal - totalCalories;
+    String message;
+    Color color;
+
+    if (remaining < 0) {
+      message = "⚠️ You exceeded your calorie goal by ${remaining.abs()} kcal!";
+      color = Colors.red;
+    } else {
+      message = "✅ You have $remaining kcal remaining for today.";
+      color = Colors.green;
+    }
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(message),
+        backgroundColor: color,
+        behavior: SnackBarBehavior.floating,
+      ),
+    );
+    HapticFeedback.mediumImpact();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text("Calorie Tracker 🍎"),
+        backgroundColor: scheme.primary,
+        foregroundColor: Colors.white,
+      ),
+      body: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              "Track your daily meals & calories",
+              style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 12),
+            Expanded(
+              child: ListView.builder(
+                itemCount: meals.length,
+                itemBuilder: (context, index) {
+                  final meal = meals[index];
+                  return Card(
+                    shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12)),
+                    elevation: 2,
+                    child: ListTile(
+                      leading: CircleAvatar(
+                        backgroundColor: meal.color.withOpacity(0.2),
+                        radius: 26,
+                        child: Icon(meal.icon, color: meal.color, size: 30),
+                      ),
+                      title: Text(meal.name),
+                      subtitle:
+                          Text("${meal.category} • ${meal.calories} kcal"),
+                      trailing: IconButton(
+                        icon: const Icon(Icons.add_circle,
+                            color: Colors.orangeAccent),
+                        onPressed: () async {
+                          await SystemSound.play(SystemSoundType.click);
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text(
+                                  "${meal.name} added! (+${meal.calories} kcal)"),
+                              duration: const Duration(seconds: 1),
+                            ),
+                          );
+                        },
+                      ),
+                      onTap: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => MealDetailPage(meal: meal),
+                          ),
+                        );
+                      },
+                    ),
+                  );
+                },
+              ),
+            ),
+            const SizedBox(height: 16),
+            FilledButton.icon(
+              onPressed: _calculateTotal,
+              icon: const Icon(Icons.calculate),
+              label: const Text("Calculate Daily Total"),
+              style: FilledButton.styleFrom(
+                backgroundColor: Colors.orange,
+                foregroundColor: Colors.white,
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 40, vertical: 14),
+              ),
+            ),
+            const SizedBox(height: 10),
+            Text(
+              "Goal: $calorieGoal kcal | Total: $totalCalories kcal",
+              style: const TextStyle(fontWeight: FontWeight.bold),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// 🍽 Detail Page for each meal
+class MealDetailPage extends StatelessWidget {
+  final MealItem meal;
+  const MealDetailPage({super.key, required this.meal});
+
+  Future<void> _addCalories(BuildContext context) async {
+    await SystemSound.play(SystemSoundType.click);
+    if (context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text("${meal.name} added (+${meal.calories} kcal)!")),
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(meal.name),
+        backgroundColor: scheme.primary,
+        foregroundColor: Colors.white,
+      ),
+      body: Container(
+        padding: const EdgeInsets.all(20),
+        child: Center(
+          child: Column(
+            children: [
+              CircleAvatar(
+                backgroundColor: meal.color.withOpacity(0.2),
+                radius: 60,
+                child: Icon(meal.icon, color: meal.color, size: 60),
+              ),
+              const SizedBox(height: 20),
+              Text(
+                meal.name,
+                style:
+                    const TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+              ),
+              const SizedBox(height: 10),
+              Text("Category: ${meal.category}",
+                  style: const TextStyle(fontSize: 16)),
+              const SizedBox(height: 10),
+              Text("Calories: ${meal.calories} kcal",
+                  style: const TextStyle(fontSize: 18, color: Colors.orange)),
+              const SizedBox(height: 20),
+              const Divider(),
+              const SizedBox(height: 10),
+              const Text(
+                "Tap below to log this meal into your daily calorie count.",
+                textAlign: TextAlign.center,
+                style: TextStyle(fontSize: 16, height: 1.5),
+              ),
+              const SizedBox(height: 24),
+
+              // 🍱 Meal Pad Grid (for aesthetic)
+              Expanded(
+                child: GridView.count(
+                  crossAxisCount: 3,
+                  mainAxisSpacing: 12,
+                  crossAxisSpacing: 12,
+                  children: List.generate(6, (i) {
+                    return InkWell(
+                      borderRadius: BorderRadius.circular(18),
+                      onTap: () => _addCalories(context),
+                      child: Container(
+                        decoration: BoxDecoration(
+                          color: meal.color.withOpacity(0.15),
+                          borderRadius: BorderRadius.circular(18),
+                          border: Border.all(
+                            color: meal.color.withOpacity(0.5),
+                            width: 1.5,
+                          ),
+                        ),
+                        child: Center(
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const Icon(Icons.local_fire_department, size: 36),
+                              const SizedBox(height: 6),
+                              Text(
+                                "Meal ${i + 1}",
+                                style: const TextStyle(
+                                    fontWeight: FontWeight.w600),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    );
+                  }),
+                ),
+              ),
+              const SizedBox(height: 10),
+              FilledButton.icon(
+                onPressed: () => _addCalories(context),
+                icon: const Icon(Icons.add_circle_outline),
+                label: const Text("Add Meal"),
+                style: FilledButton.styleFrom(
+                    backgroundColor: Colors.orangeAccent,
+                    foregroundColor: Colors.white),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

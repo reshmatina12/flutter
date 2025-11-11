@@ -1,0 +1,178 @@
+import 'package:flutter/material.dart';
+
+void main() {
+  runApp(const MyApp());
+}
+
+class MyApp extends StatelessWidget {
+  const MyApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return const MaterialApp(
+      debugShowCheckedModeBanner: false,
+      title: 'Calorie Tracker',
+      home: CalorieTracker(),
+    );
+  }
+}
+
+class CalorieTracker extends StatefulWidget {
+  const CalorieTracker({super.key});
+
+  @override
+  State<CalorieTracker> createState() => _CalorieTrackerState();
+}
+
+class _CalorieTrackerState extends State<CalorieTracker> {
+  // 🍎 Controllers for input fields
+  final _formKey = GlobalKey<FormState>();
+  final _goalController = TextEditingController();
+  final _breakfastController = TextEditingController();
+  final _lunchController = TextEditingController();
+  final _dinnerController = TextEditingController();
+  final _snacksController = TextEditingController();
+
+  String _resultMessage = "";
+  Color _resultColor = Colors.black;
+
+  // 🍽️ Calculate Remaining Calories
+  void _calculateCalories() {
+    if (_formKey.currentState!.validate()) {
+      double goal = double.parse(_goalController.text);
+      double breakfast = double.parse(_breakfastController.text);
+      double lunch = double.parse(_lunchController.text);
+      double dinner = double.parse(_dinnerController.text);
+      double snacks = double.parse(_snacksController.text);
+
+      double totalIntake = breakfast + lunch + dinner + snacks;
+      double remaining = goal - totalIntake;
+
+      setState(() {
+        if (remaining < 0) {
+          _resultMessage =
+              "⚠️ You exceeded your calorie goal! Over by ${remaining.abs()} kcal";
+          _resultColor = Colors.red;
+        } else {
+          _resultMessage =
+              "✅ Great! You still have $remaining kcal remaining.";
+          _resultColor = Colors.green;
+        }
+      });
+    }
+  }
+
+  // 🍏 Helper Widget for input field
+  Widget buildInputField(
+      String label, IconData icon, TextEditingController controller) {
+    return TextFormField(
+      controller: controller,
+      keyboardType: TextInputType.number,
+      decoration: InputDecoration(
+        labelText: label,
+        prefixIcon: Icon(icon, color: Colors.orangeAccent),
+        border: const OutlineInputBorder(),
+      ),
+      validator: (value) {
+        if (value == null || value.isEmpty) {
+          return "Please enter $label";
+        }
+        if (double.tryParse(value) == null || double.parse(value) < 0) {
+          return "Enter a valid number";
+        }
+        return null;
+      },
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text("🍎 Daily Calorie Tracker"),
+        backgroundColor: Colors.orangeAccent,
+      ),
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.all(16),
+        child: Form(
+          key: _formKey,
+          child: Column(
+            children: [
+              const Text(
+                "Track Your Daily Calorie Intake 🔥",
+                style: TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.orangeAccent,
+                ),
+              ),
+              const SizedBox(height: 20),
+
+              // 🍽️ Inputs
+              buildInputField("Daily Calorie Goal (kcal)", Icons.flag, _goalController),
+              const SizedBox(height: 12),
+              buildInputField("Breakfast Calories", Icons.free_breakfast, _breakfastController),
+              const SizedBox(height: 12),
+              buildInputField("Lunch Calories", Icons.lunch_dining, _lunchController),
+              const SizedBox(height: 12),
+              buildInputField("Dinner Calories", Icons.dinner_dining, _dinnerController),
+              const SizedBox(height: 12),
+              buildInputField("Snacks / Others", Icons.cookie, _snacksController),
+
+              const SizedBox(height: 20),
+
+              // 🔢 Calculate Button
+              ElevatedButton.icon(
+                onPressed: _calculateCalories,
+                icon: const Icon(Icons.local_fire_department),
+                label: const Text("Calculate Calories"),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.orangeAccent,
+                  foregroundColor: Colors.white,
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 40, vertical: 14),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 20),
+
+              // 🧾 Result Display
+              Text(
+                _resultMessage,
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                  color: _resultColor,
+                ),
+              ),
+
+              const SizedBox(height: 30),
+
+              // 🍊 Tracker Visual Placeholder
+              Container(
+                height: 120,
+                width: double.infinity,
+                decoration: BoxDecoration(
+                  color: Colors.orange.shade100,
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                child: const Center(
+                  child: Text(
+                    "🥗 Calorie Tracker Visual Area",
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.black87,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
